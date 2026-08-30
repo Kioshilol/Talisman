@@ -27,6 +27,7 @@ const badgeLabel =
   : null;
 
 const photoUrl = sanityImageUrl(product.image, 1000);
+const mailtoHref = 'mailto:info@talisman.by?subject=' + encodeURIComponent(product.name);
 ---
 
 <Base title={`${product.name} — TALISMAN`} description={product.description}>
@@ -52,20 +53,11 @@ const photoUrl = sanityImageUrl(product.image, 1000);
       <p>{product.description}</p>
 
       <div class="product-detail-price">
-        <span class="main">{product.priceRub.toLocaleString('ru-RU')} &#8381;</span>
-        <span class="sub">{product.priceByn.toLocaleString('ru-RU')} бел.руб.</span>
+        <span class="product-soon">{t('product.soon')}</span>
       </div>
 
       <div class="product-detail-actions">
-        <button
-          class="btn-primary"
-          type="button"
-          data-add-to-cart
-          data-slug={product.slug}
-          data-name={product.name}
-          data-price-rub={product.priceRub}
-          data-price-byn={product.priceByn}
-        >{t('product.addToCart')}</button>
+        <a class="btn-primary" href={mailtoHref}>{t('product.request')}</a>
         <a class="btn-outline" href={localePath(locale, '/catalog')}>{t('product.backToCatalog')}</a>
       </div>
 

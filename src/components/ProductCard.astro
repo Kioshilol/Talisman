@@ -48,22 +48,7 @@ const photoUrl = sanityImageUrl(product.image, 640);
       </div>
     )}
     <div class="product-bottom">
-      <div>
-        <div class="product-price">{product.priceRub.toLocaleString('ru-RU')} &#8381;</div>
-        <span class="product-price-sub">{product.priceByn.toLocaleString('ru-RU')} бел.руб.</span>
-      </div>
-      <div class="product-actions">
-        <button
-          class="add-btn"
-          type="button"
-          aria-label={t('product.addToCart')}
-          data-add-to-cart
-          data-slug={product.slug}
-          data-name={product.name}
-          data-price-rub={product.priceRub}
-          data-price-byn={product.priceByn}
-        >+</button>
-      </div>
+      <span class="product-soon">{t('product.soon')}</span>
     </div>
   </div>
 </a>

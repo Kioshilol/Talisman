@@ -25,7 +25,10 @@ docs) are in English. Russian appears only in site content and locale dictionari
   `studio/locales/` dictionaries (ru by default, switch via `SANITY_STUDIO_LOCALE`).
 - **i18n:** RU is primary, no prefix; EN is `/en/...` via fallback rewrite
   (astro.config.mjs). UI strings live in `src/lib/i18n.ts` dictionaries; EN content is still Russian.
-- **Cart:** localStorage (`talisman_cart_v1`) via the shared client module
+- **Cart:** currently switched off, the gun goes into production in September 2026:
+  the topbar icon, prices and add-to-cart buttons are gone, the "coming soon" pill and
+  a mailto request take their place. The machinery is still there and can be turned back
+  on: localStorage (`talisman_cart_v1`) via the shared client module
   `src/lib/cart-client.ts`, imported by the Base layout script (add-to-cart, badge)
   and the `/cart` page. Checkout is a form on `/cart`: POST to
   `PUBLIC_ORDER_ENDPOINT`; when the endpoint is empty, mailto to info@talisman.by.
@@ -54,7 +57,8 @@ astro dev --background
 ```
 
 Manage it with `astro dev stop`, `astro dev status`, `astro dev logs`.
-Pre-commit check: `npm run build` (should generate ~34 pages, including /en).
+Pre-commit check: `npm run build` (14 pages, including /en; the CMS holds a single
+product and no posts).
 
 ## Upcoming tasks (status as of July 2026)
 

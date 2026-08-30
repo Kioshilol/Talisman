@@ -38,6 +38,10 @@ studio/             Sanity Studio: schemaTypes/ (product, post), locales/ (ru/en
 
 ## Cart and orders
 
+The cart is switched off until production starts (September 2026): the site shows a
+"coming soon" pill and a mailto request instead of prices and add-to-cart buttons. The
+code below still works and only needs the buttons back.
+
 The cart lives in `localStorage`, no backend required. Checkout:
 
 - with `PUBLIC_ORDER_ENDPOINT` set (Formspree/Basin/own webhook) the order is sent as a POST request;

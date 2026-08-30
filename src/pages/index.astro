@@ -16,10 +16,9 @@ const heroProduct = await getHeroProduct();
 const heroPhoto = sanityImageUrl(heroProduct?.image, 800);
 
 const stats = [
-  { num: '3', label: t('stats.series') },
-  { num: '50+', label: t('stats.models') },
-  { num: '8', label: t('stats.countries') },
-  { num: '15+', label: t('stats.years') },
+  { num: '30+', label: t('stats.experience') },
+  { num: '100%', label: t('stats.interchange') },
+  { num: '3', label: t('stats.countries') },
 ];
 ---
 
@@ -28,7 +27,9 @@ const stats = [
     <div class="hero-text">
       <div class="hero-eyebrow">{t('hero.eyebrow')}</div>
       <h1>{t('hero.title.lead')} <span>{t('hero.title.accent')}</span></h1>
+      <p class="hero-tagline">{t('hero.tagline')}</p>
       <p>{t('hero.text')}</p>
+      <p class="hero-note">{t('hero.note')}</p>
       <div class="hero-btns">
         <a class="btn-primary" href={localePath(locale, '/catalog')}>{t('hero.cta.catalog')}</a>
         <a class="btn-outline" href="https://youtube.com" target="_blank" rel="noopener">{t('hero.cta.video')}</a>
@@ -42,7 +43,7 @@ const stats = [
         {heroProduct && (
           <div class="hero-card-label">
             <span class="hero-card-name">{heroProduct.name}</span>
-            <span class="hero-card-price">{heroProduct.priceRub.toLocaleString('ru-RU')} &#8381;</span>
+            <span class="hero-card-price">{t('product.soon')}</span>
           </div>
         )}
       </div>

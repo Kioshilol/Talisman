@@ -24,13 +24,15 @@ const filters = [
     <h1>{t('catalog.title')}</h1>
   </div>
 
-  <div class="filters" data-catalog-filters>
-    {filters.map((filter, i) => (
-      <button class:list={['filter-btn', { active: i === 0 }]} type="button" data-filter={filter.value}>
-        {filter.label}
-      </button>
-    ))}
-  </div>
+  {products.length > 1 && (
+    <div class="filters" data-catalog-filters>
+      {filters.map((filter, i) => (
+        <button class:list={['filter-btn', { active: i === 0 }]} type="button" data-filter={filter.value}>
+          {filter.label}
+        </button>
+      ))}
+    </div>
+  )}
 
   <div class="products" data-catalog-grid>
     {products.map((product) => <ProductCard product={product} />)}

@@ -20,6 +20,8 @@ const dateFormat = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ru-RU', 
     <h1>{t('news.title')}</h1>
   </div>
 
+  {posts.length === 0 && <p class="empty-note">{t('news.empty')}</p>}
+
   <div class="post-list">
     {posts.map((post) => (
       <a class="post-card" href={localePath(locale, `/news/${post.slug}`)}>
