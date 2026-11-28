@@ -1,28 +1,73 @@
 ---
 import { getLocale, useTranslations, localePath, switchLocalePath } from '../lib/i18n';
+import { shopEnabled } from '../lib/shop';
 
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const path = Astro.url.pathname;
-const isActive = (href: string) =>
-  href === '/' ? path === localePath(locale, '/') : path.startsWith(localePath(locale, href));
+const path = switchLocalePath(Astro.originPathname, 'ru');
+const links = [
+  { path: '/preview', label: t('nav.preview') },
+  { path: '/catalog', label: t('nav.catalog') },
+  { path: '/about', label: t('nav.about') },
+  { path: '/service', label: t('nav.service') },
+  { path: '/news', label: t('nav.news') },
+  { path: '/about#contacts', label: t('nav.contacts') },
+].map((link) => {
+  const href = localePath(locale, link.path);
+  return { href, label: link.label, active: path === link.path || path.startsWith(`${link.path}/`) };
+});
 ---
 
-<div class="topbar">
-  <a class="logo" href={localePath(locale, '/')}>TALISMAN</a>
-  <nav class="nav">
-    <a href={localePath(locale, '/catalog')} class:list={{ active: isActive('/catalog') }}>{t('nav.catalog')}</a>
-    <a href={localePath(locale, '/about')} class:list={{ active: isActive('/about') }}>{t('nav.about')}</a>
-    <a href={localePath(locale, '/service')} class:list={{ active: isActive('/service') }}>{t('nav.service')}</a>
-    <a href={localePath(locale, '/news')} class:list={{ active: isActive('/news') }}>{t('nav.news')}</a>
-    <a href={localePath(locale, '/about') + '#contacts'}>{t('nav.contacts')}</a>
+<header class="topbar">
+  <a class="logo" href={localePath(locale, '/')}>
+    <img src="/talisman-wordmark.png" width="630" height="120" alt="TALISMAN" />
+  </a>
+  <nav class="nav" aria-label={t('nav.menu')}>
+    {links.map(({ href, label, active }) => (
+      <a href={href} class:list={{ active }} aria-current={active ? 'page' : undefined}>{label}</a>
+    ))}
   </nav>
   <div class="nav-right">
-    <div class="lang-switch">
-      <a class:list={['lang-btn', { active: locale === 'ru' }]} href={switchLocalePath(path, 'ru')}>{t('lang.ru')}</a>
-      <a class:list={['lang-btn', { active: locale === 'en' }]} href={switchLocalePath(path, 'en')}>{t('lang.en')}</a>
-    </div>
+    <nav class="lang-switch" aria-label={t('nav.language')}>
+      <a class:list={['lang-btn', { active: locale === 'ru' }]} href={path} lang="ru" hreflang="ru" aria-current={locale === 'ru' ? 'true' : undefined}>{t('lang.ru')}</a>
+      <a class:list={['lang-btn', { active: locale === 'en' }]} href={switchLocalePath(path, 'en')} lang="en" hreflang="en" aria-current={locale === 'en' ? 'true' : undefined}>{t('lang.en')}</a>
+    </nav>
+    {shopEnabled && (
+      <a class="cart-icon" href={localePath(locale, '/cart')} aria-label={t('cart.title')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <div class="cart-badge" data-cart-badge>0</div>
+      </a>
+    )}
+    <details class="mobile-menu">
+      <summary>{t('nav.menu')}</summary>
+      <nav aria-label={t('nav.menu')}>
+        {links.map(({ href, label, active }) => (
+          <a href={href} aria-current={active ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </details>
   </div>
-</div>
+</header>
 
 <div class="divider"></div>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  const summary = menu?.querySelector('summary');
+
+  if (menu && summary) {
+    const closeOutside = (event: Event) => {
+      if (menu.open && !event.composedPath().includes(menu)) menu.open = false;
+    };
+
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      event.preventDefault();
+      menu.open = false;
+      summary.focus();
+    });
+  }
+</script>

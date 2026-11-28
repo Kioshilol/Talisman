@@ -7,11 +7,12 @@ import { getLocale, useTranslations } from '../lib/i18n';
 interface Props {
   title?: string;
   description?: string;
+  fullWidth?: boolean;
 }
 
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { title = t('site.title'), description = t('site.description') } = Astro.props;
+const { title = t('site.title'), description = t('site.description'), fullWidth = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -19,7 +20,8 @@ const { title = t('site.title'), description = t('site.description') } = Astro.p
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/talisman-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -31,9 +33,12 @@ const { title = t('site.title'), description = t('site.description') } = Astro.p
     />
   </head>
   <body>
-    <div class="page">
+    <a class="skip-link" href="#main-content">{t('nav.skipToContent')}</a>
+    <div class:list={['page', { 'page--full': fullWidth }]}>
       <Topbar />
-      <slot />
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
       <Footer />
     </div>
 

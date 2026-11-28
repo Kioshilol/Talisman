@@ -7,6 +7,7 @@ import GunSvg from '../components/GunSvg.astro';
 import { getFeaturedProducts, getHeroProduct } from '../lib/data';
 import { getLocale, useTranslations, localePath } from '../lib/i18n';
 import { sanityImageUrl } from '../lib/sanity';
+import { isPurchasable } from '../lib/shop';
 
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
@@ -43,7 +44,9 @@ const stats = [
         {heroProduct && (
           <div class="hero-card-label">
             <span class="hero-card-name">{heroProduct.name}</span>
-            <span class="product-soon">{t('product.soon')}</span>
+            {isPurchasable(heroProduct)
+              ? <span class="hero-card-price">{heroProduct.priceRub.toLocaleString('ru-RU')} &#8381;</span>
+              : <span class="product-soon">{t('product.soon')}</span>}
           </div>
         )}
       </div>

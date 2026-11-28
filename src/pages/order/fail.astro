@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getLocale, useTranslations, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+---
+
+<Base title={`${t('order.fail.title')} — TALISMAN`}>
+  <div class="page-hero">
+    <h1>{t('order.fail.title')}</h1>
+  </div>
+
+  <div class="order-status">
+    <p>{t('order.fail.text')}</p>
+    <a class="btn-primary" href={localePath(locale, '/cart')}>{t('order.fail.retry')}</a>
+  </div>
+</Base>

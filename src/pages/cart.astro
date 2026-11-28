@@ -1,12 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getLocale, useTranslations, localePath } from '../lib/i18n';
+import { shopEnabled } from '../lib/shop';
 
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 
-// Order intake endpoint (Formspree/Basin/own webhook). Empty means mailto fallback.
-const orderEndpoint = (import.meta.env.PUBLIC_ORDER_ENDPOINT as string | undefined) ?? '';
+const countries = [
+  { value: 'BY', label: t('country.BY') },
+  { value: 'RU', label: t('country.RU') },
+  { value: 'KZ', label: t('country.KZ') },
+];
+
+// Error codes of POST /api/orders mapped to messages for the buyer
+const errorMessages = {
+  not_for_sale: t('form.errorNotForSale'),
+  unknown_product: t('form.errorNotForSale'),
+  invalid_request: t('form.errorInvalid'),
+  default: t('form.error'),
+};
 ---
 
 <Base title={`${t('cart.title')} — TALISMAN`}>
@@ -14,188 +26,235 @@ const orderEndpoint = (import.meta.env.PUBLIC_ORDER_ENDPOINT as string | undefin
     <h1>{t('cart.title')}</h1>
   </div>
 
-  <div data-cart-root data-endpoint={orderEndpoint}>
-    <div class="cart-empty" data-cart-empty hidden>
-      <h2>{t('cart.empty')}</h2>
-      <p>{t('cart.emptyHint')}</p>
+  {!shopEnabled ? (
+    <div class="cart-empty">
+      <h2>{t('product.soon')}</h2>
+      <p>{t('product.start')}</p>
       <a class="btn-primary" href={localePath(locale, '/catalog')}>{t('hero.cta.catalog')}</a>
     </div>
-
-    <div data-cart-content hidden>
-      <table class="cart-table">
-        <thead>
-          <tr>
-            <th>{t('cart.item')}</th>
-            <th>{t('cart.qty')}</th>
-            <th>{t('cart.price')}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody data-cart-items></tbody>
-      </table>
-
-      <div class="cart-total-row">
-        <span>{t('cart.total')}:</span>
-        <span class="sum" data-cart-total></span>
+  ) : (
+    <div
+      data-cart-root
+      data-locale={locale}
+      data-catalog-path={localePath(locale, '/catalog')}
+      data-remove-label={t('cart.remove')}
+      data-sending-label={t('form.sending')}
+      data-errors={JSON.stringify(errorMessages)}
+    >
+      <div class="cart-empty" data-cart-empty hidden>
+        <h2>{t('cart.empty')}</h2>
+        <p>{t('cart.emptyHint')}</p>
+        <a class="btn-primary" href={localePath(locale, '/catalog')}>{t('hero.cta.catalog')}</a>
       </div>
 
-      <form class="order-form" data-order-form>
-        <h2>{t('cart.orderTitle')}</h2>
-        <p>{t('cart.orderHint')}</p>
-        <div class="form-field">
-          <label for="order-name">{t('form.name')}</label>
-          <input id="order-name" name="name" type="text" required />
-        </div>
-        <div class="form-field">
-          <label for="order-phone">{t('form.phone')}</label>
-          <input id="order-phone" name="phone" type="text" required />
-        </div>
-        <div class="form-field">
-          <label for="order-comment">{t('form.comment')}</label>
-          <textarea id="order-comment" name="comment"></textarea>
-        </div>
-        <button class="btn-primary" type="submit">{t('form.submit')}</button>
-        <div class="form-note" data-form-note
-          data-msg-success={t('form.success')}
-          data-msg-error={t('form.error')}></div>
-      </form>
-    </div>
-  </div>
+      <div data-cart-content hidden>
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>{t('cart.item')}</th>
+              <th>{t('cart.qty')}</th>
+              <th>{t('cart.price')}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody data-cart-items></tbody>
+        </table>
 
-  <template data-i18n-remove>{t('cart.remove')}</template>
+        <div class="cart-total-row">
+          <span>{t('cart.total')}:</span>
+          <span class="sum" data-cart-total></span>
+        </div>
+
+        <form class="order-form" data-order-form>
+          <h2>{t('cart.orderTitle')}</h2>
+          <p>{t('cart.orderHint')}</p>
+          <div class="form-field">
+            <label for="order-country">{t('form.country')}</label>
+            <select id="order-country" name="country" required>
+              {countries.map((c) => <option value={c.value}>{c.label}</option>)}
+            </select>
+            <div class="form-hint">{t('cart.currencyNote')}</div>
+          </div>
+          <div class="form-field">
+            <label for="order-city">{t('form.city')}</label>
+            <input id="order-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required />
+          </div>
+          <div class="form-field">
+            <label for="order-address">{t('form.address')}</label>
+            <input id="order-address" name="address" type="text" autocomplete="street-address" maxlength="300" required />
+          </div>
+          <div class="form-field">
+            <label for="order-name">{t('form.name')}</label>
+            <input id="order-name" name="name" type="text" autocomplete="name" maxlength="200" required />
+          </div>
+          <div class="form-field">
+            <label for="order-phone">{t('form.phone')}</label>
+            <input id="order-phone" name="phone" type="tel" autocomplete="tel" maxlength="50" required />
+          </div>
+          <div class="form-field">
+            <label for="order-email">{t('form.email')}</label>
+            <input id="order-email" name="email" type="email" autocomplete="email" maxlength="200" required />
+            <div class="form-hint">{t('form.emailHint')}</div>
+          </div>
+          <div class="form-field">
+            <label for="order-comment">{t('form.comment')}</label>
+            <textarea id="order-comment" name="comment" maxlength="2000"></textarea>
+          </div>
+          <label class="form-check">
+            <input name="consent" type="checkbox" required />
+            <span>{t('form.consent')}</span>
+          </label>
+          <button class="btn-primary" type="submit" data-submit>{t('form.pay')}</button>
+          <div class="form-note" data-form-note></div>
+        </form>
+      </div>
+    </div>
+  )}
 
   <script>
-    import { readCart, writeCart } from '../lib/cart-client';
+    import { readCart, writeCart, type CartItem } from '../lib/cart-client';
 
-    const root = document.querySelector<HTMLElement>('[data-cart-root]')!;
-    const emptyBlock = root.querySelector<HTMLElement>('[data-cart-empty]')!;
-    const contentBlock = root.querySelector<HTMLElement>('[data-cart-content]')!;
-    const itemsBody = root.querySelector<HTMLElement>('[data-cart-items]')!;
-    const totalEl = root.querySelector<HTMLElement>('[data-cart-total]')!;
-    const removeLabel = document.querySelector('[data-i18n-remove]')?.textContent ?? 'Убрать';
+    const root = document.querySelector<HTMLElement>('[data-cart-root]');
+    if (root) initCart(root);
 
-    const fmt = (n: number) => n.toLocaleString('ru-RU') + ' ₽';
+    function initCart(root: HTMLElement) {
+      const emptyBlock = root.querySelector<HTMLElement>('[data-cart-empty]')!;
+      const contentBlock = root.querySelector<HTMLElement>('[data-cart-content]')!;
+      const itemsBody = root.querySelector<HTMLElement>('[data-cart-items]')!;
+      const totalEl = root.querySelector<HTMLElement>('[data-cart-total]')!;
+      const form = root.querySelector<HTMLFormElement>('[data-order-form]')!;
+      const note = root.querySelector<HTMLElement>('[data-form-note]')!;
+      const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+      const country = form.elements.namedItem('country') as HTMLSelectElement;
+      const errors: Record<string, string> = JSON.parse(root.dataset.errors ?? '{}');
 
-    function render() {
-      const items = readCart();
-      const isEmpty = items.length === 0;
-      emptyBlock.hidden = !isEmpty;
-      contentBlock.hidden = isEmpty;
-      if (isEmpty) return;
+      // Mirrors currencyFor() in netlify/lib/checkout.ts; the server has the final word on the amount
+      const isByn = () => country.value === 'BY';
+      const priceOf = (item: CartItem) => (isByn() ? item.priceByn : item.priceRub);
+      const fmt = (n: number) =>
+        n.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + (isByn() ? ' BYN' : ' ₽');
 
-      itemsBody.innerHTML = '';
-      for (const item of items) {
-        const tr = document.createElement('tr');
+      function render() {
+        const items = readCart();
+        const isEmpty = items.length === 0;
+        emptyBlock.hidden = !isEmpty;
+        contentBlock.hidden = isEmpty;
+        if (isEmpty) return;
 
-        const nameTd = document.createElement('td');
-        const link = document.createElement('a');
-        link.className = 'cart-item-name';
-        link.href = `/catalog/${item.slug}`;
-        link.textContent = item.name;
-        nameTd.appendChild(link);
+        itemsBody.innerHTML = '';
+        for (const item of items) {
+          const tr = document.createElement('tr');
 
-        const qtyTd = document.createElement('td');
-        const qty = document.createElement('div');
-        qty.className = 'qty-control';
-        const minus = document.createElement('button');
-        minus.type = 'button';
-        minus.textContent = '−';
-        minus.addEventListener('click', () => changeQty(item.slug, -1));
-        const count = document.createElement('span');
-        count.textContent = String(item.qty);
-        const plus = document.createElement('button');
-        plus.type = 'button';
-        plus.textContent = '+';
-        plus.addEventListener('click', () => changeQty(item.slug, 1));
-        qty.append(minus, count, plus);
-        qtyTd.appendChild(qty);
+          const nameTd = document.createElement('td');
+          const link = document.createElement('a');
+          link.className = 'cart-item-name';
+          link.href = `${root.dataset.catalogPath}/${encodeURIComponent(item.slug)}`;
+          link.textContent = item.name;
+          nameTd.appendChild(link);
 
-        const priceTd = document.createElement('td');
-        priceTd.textContent = fmt(item.priceRub * item.qty);
+          const qtyTd = document.createElement('td');
+          const qty = document.createElement('div');
+          qty.className = 'qty-control';
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.textContent = '−';
+          minus.addEventListener('click', () => changeQty(item.slug, -1));
+          const count = document.createElement('span');
+          count.textContent = String(item.qty);
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.textContent = '+';
+          plus.addEventListener('click', () => changeQty(item.slug, 1));
+          qty.append(minus, count, plus);
+          qtyTd.appendChild(qty);
 
-        const removeTd = document.createElement('td');
-        const removeBtn = document.createElement('button');
-        removeBtn.className = 'remove-btn';
-        removeBtn.type = 'button';
-        removeBtn.textContent = removeLabel;
-        removeBtn.addEventListener('click', () => removeItem(item.slug));
-        removeTd.appendChild(removeBtn);
+          const priceTd = document.createElement('td');
+          priceTd.textContent = fmt(priceOf(item) * item.qty);
 
-        tr.append(nameTd, qtyTd, priceTd, removeTd);
-        itemsBody.appendChild(tr);
+          const removeTd = document.createElement('td');
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'remove-btn';
+          removeBtn.type = 'button';
+          removeBtn.textContent = root.dataset.removeLabel ?? '';
+          removeBtn.addEventListener('click', () => removeItem(item.slug));
+          removeTd.appendChild(removeBtn);
+
+          tr.append(nameTd, qtyTd, priceTd, removeTd);
+          itemsBody.appendChild(tr);
+        }
+
+        totalEl.textContent = fmt(items.reduce((sum, item) => sum + priceOf(item) * item.qty, 0));
       }
 
-      const total = items.reduce((sum, item) => sum + item.priceRub * item.qty, 0);
-      totalEl.textContent = fmt(total);
-    }
+      function changeQty(slug: string, delta: number) {
+        const items = readCart();
+        const item = items.find((i) => i.slug === slug);
+        if (!item) return;
+        item.qty += delta;
+        writeCart(item.qty <= 0 ? items.filter((i) => i.slug !== slug) : items);
+        render();
+      }
 
-    function changeQty(slug: string, delta: number) {
-      const items = readCart();
-      const item = items.find((i) => i.slug === slug);
-      if (!item) return;
-      item.qty += delta;
-      writeCart(item.qty <= 0 ? items.filter((i) => i.slug !== slug) : items);
-      render();
-    }
+      function removeItem(slug: string) {
+        writeCart(readCart().filter((i) => i.slug !== slug));
+        render();
+      }
 
-    function removeItem(slug: string) {
-      writeCart(readCart().filter((i) => i.slug !== slug));
-      render();
-    }
+      function showError(code: string | undefined) {
+        note.className = 'form-note error';
+        note.textContent = errors[code ?? ''] ?? errors.default;
+      }
 
-    // Order submission
-    const form = root.querySelector<HTMLFormElement>('[data-order-form]')!;
-    const note = root.querySelector<HTMLElement>('[data-form-note]')!;
-    const endpoint = root.dataset.endpoint ?? '';
+      // The cart stays in localStorage until the success page clears it,
+      // so a declined payment leaves it intact for another try
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const field = (name: string) => String(data.get(name) ?? '').trim();
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const data = new FormData(form);
-      const items = readCart();
-      const orderLines = items
-        .map((i) => `${i.name} x${i.qty} = ${i.priceRub * i.qty} RUB`)
-        .join('\n');
-      const total = items.reduce((sum, i) => sum + i.priceRub * i.qty, 0);
+        const payload = {
+          locale: root.dataset.locale,
+          items: readCart().map(({ slug, qty }) => ({ slug, qty })),
+          consent: data.get('consent') === 'on',
+          customer: {
+            name: field('name'),
+            phone: field('phone'),
+            email: field('email'),
+            country: field('country'),
+            city: field('city'),
+            address: field('address'),
+            comment: field('comment'),
+          },
+        };
 
-      const payload = {
-        name: data.get('name'),
-        phone: data.get('phone'),
-        comment: data.get('comment'),
-        order: orderLines,
-        totalRub: total,
-      };
+        const label = submit.textContent;
+        submit.disabled = true;
+        submit.textContent = root.dataset.sendingLabel ?? label;
+        note.className = 'form-note';
 
-      note.className = 'form-note';
-
-      if (endpoint) {
         try {
-          const res = await fetch(endpoint, {
+          const res = await fetch('/api/orders', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify(payload),
           });
-          if (!res.ok) throw new Error(String(res.status));
-          note.textContent = note.dataset.msgSuccess ?? '';
-          note.classList.add('success');
-          writeCart([]);
-          render();
-          form.reset();
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok || typeof body.redirectUrl !== 'string') {
+            showError(body.error);
+          } else {
+            window.location.assign(body.redirectUrl);
+            return;
+          }
         } catch {
-          note.textContent = note.dataset.msgError ?? '';
-          note.classList.add('error');
+          showError(undefined);
         }
-      } else {
-        // No endpoint configured, open an email draft with the order summary
-        const body = encodeURIComponent(
-          `Заказ TALISMAN\n\n${orderLines}\n\nИтого: ${total} RUB\n\nИмя: ${payload.name}\nКонтакт: ${payload.phone}\nКомментарий: ${payload.comment ?? ''}`
-        );
-        window.location.href = `mailto:info@talisman.by?subject=${encodeURIComponent('Заказ с сайта')}&body=${body}`;
-        note.textContent = note.dataset.msgSuccess ?? '';
-        note.classList.add('success');
-      }
-    });
+        submit.disabled = false;
+        submit.textContent = label;
+      });
 
-    render();
-    document.addEventListener('cart:changed', render);
+      country.addEventListener('change', render);
+      document.addEventListener('cart:changed', render);
+      render();
+    }
   </script>
 </Base>

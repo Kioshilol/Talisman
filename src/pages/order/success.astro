@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getLocale, useTranslations, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+---
+
+<Base title={`${t('order.success.title')} — TALISMAN`}>
+  <div class="page-hero">
+    <h1>{t('order.success.title')}</h1>
+  </div>
+
+  <div class="order-status" data-order-status>
+    <p class="order-number" data-order-number hidden>{t('order.number')}: <span></span></p>
+    <p data-state="paid" hidden>{t('order.success.paid')}</p>
+    <p data-state="pending" hidden>{t('order.success.pending')}</p>
+    <p data-state="unknown" hidden>{t('order.success.unknown')}</p>
+    <a class="btn-outline" href={localePath(locale, '/catalog')}>{t('product.backToCatalog')}</a>
+  </div>
+
+  <script>
+    import { writeCart } from '../../lib/cart-client';
+
+    // The bank sends the buyer here only after a completed payment, so the cart is done
+    writeCart([]);
+
+    const root = document.querySelector<HTMLElement>('[data-order-status]')!;
+    const numberEl = root.querySelector<HTMLElement>('[data-order-number]')!;
+    const id = new URLSearchParams(window.location.search).get('id');
+
+    function show(state: 'paid' | 'pending' | 'unknown') {
+      root.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => {
+        el.hidden = el.dataset.state !== state;
+      });
+    }
+
+    // The provider webhook may land a few seconds after the redirect, so poll for a while
+    const POLL_INTERVAL_MS = 3000;
+    const MAX_ATTEMPTS = 20;
+
+    async function poll(attempt = 1) {
+      try {
+        const res = await fetch(`/api/orders/status?id=${encodeURIComponent(id!)}`, { cache: 'no-store' });
+        if (!res.ok) return show('unknown');
+        const { number, status } = await res.json();
+        numberEl.querySelector('span')!.textContent = number;
+        numberEl.hidden = false;
+        if (status === 'paid' || status === 'shipped') return show('paid');
+      } catch {
+        return show('unknown');
+      }
+      if (attempt >= MAX_ATTEMPTS) return show('unknown');
+      show('pending');
+      setTimeout(() => poll(attempt + 1), POLL_INTERVAL_MS);
+    }
+
+    if (id) poll();
+    else show('unknown');
+  </script>
+</Base>

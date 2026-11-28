@@ -1,0 +1,163 @@
+---
+import GunSvg from '../components/GunSvg.astro';
+import Base from '../layouts/Base.astro';
+import { getProduct } from '../lib/data';
+import { getLocale, localePath, useTranslations } from '../lib/i18n';
+import { sanityImageUrl } from '../lib/sanity';
+import { isPurchasable } from '../lib/shop';
+import '../styles/showcase.css';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const product = await getProduct('talisman-55');
+
+if (!product) return Astro.redirect(localePath(locale, '/catalog'));
+
+const productUrl = localePath(locale, `/catalog/${product.slug}`);
+const photoUrl = sanityImageUrl(product.image, 960);
+const fullPhotoUrl = sanityImageUrl(product.image);
+const photoSrcset = photoUrl
+  ? [480, 720, 960, 1280].map((width) => `${sanityImageUrl(product.image, width)} ${width}w`).join(', ')
+  : undefined;
+const specs = [...product.specs];
+
+if (product.mechanism) {
+  specs.unshift({ label: t('preview.mechanism'), value: product.mechanism });
+}
+
+if (product.lengthMm) {
+  specs.unshift({ label: t('preview.length'), value: `${product.lengthMm} ${t('preview.unitMm')}` });
+}
+---
+
+<Base title={`${t('preview.title')} | TALISMAN`} description={t('preview.category')} fullWidth>
+  <article class="showcase" aria-labelledby="showcase-title">
+    <header class="showcase-hero">
+      <div class="showcase-inner showcase-hero-inner">
+        <div class="showcase-intro">
+          {!isPurchasable(product) && <p class="showcase-status">{t('product.soon')}</p>}
+          <h1 id="showcase-title">{t('hero.title.lead')} <em>{t('hero.title.accent')}</em></h1>
+          <p>{t('preview.category')}</p>
+        </div>
+
+        <figure class="showcase-model" aria-label={product.name}>
+          {photoUrl && fullPhotoUrl ? (
+            <a class="showcase-photo-open" href={fullPhotoUrl} aria-label={t('preview.photoFullSize')}>
+              <img
+                class="showcase-model-photo"
+                src={photoUrl}
+                srcset={photoSrcset}
+                sizes="(max-width: 600px) calc(100vw - 2rem), (max-width: 768px) 37rem, (max-width: 1120px) 44vw, 470px"
+                width="960"
+                height="320"
+                alt={product.name}
+                fetchpriority="high"
+              />
+              <span class="showcase-photo-label">{t('preview.photoFullSize')}</span>
+            </a>
+          ) : (
+            <div class="showcase-model-art" role="img" aria-label={t('preview.illustration')}>
+              <GunSvg lengthMm={product.lengthMm} category={product.category} />
+            </div>
+          )}
+        </figure>
+
+        <nav class="showcase-section-links" aria-label={t('preview.sections')}>
+          <a href="#design">{t('preview.design')}</a>
+          {photoUrl && <a href="#photo">{t('preview.photoLink')}</a>}
+          {specs.length > 0 && <a href="#specs">{t('product.specs')}</a>}
+        </nav>
+      </div>
+    </header>
+
+    <section class="showcase-design showcase-inner" id="design" aria-labelledby="showcase-design-title" tabindex="-1">
+      <div class="showcase-design-heading">
+        <h2 id="showcase-design-title">{t('preview.design')}</h2>
+        {product.description && <p>{product.description}</p>}
+      </div>
+      <div class="showcase-design-copy">
+        <p>{t('hero.text')}</p>
+        {product.features.length > 0 && (
+          <ul>
+            {product.features.map((feature) => <li>{feature}</li>)}
+          </ul>
+        )}
+      </div>
+    </section>
+
+    {photoUrl && fullPhotoUrl && (
+      <section class="showcase-photo" id="photo" aria-labelledby="showcase-photo-title" tabindex="-1">
+        <div class="showcase-inner">
+          <div class="showcase-photo-heading">
+            <h2 id="showcase-photo-title">{t('preview.photo')}</h2>
+            <a class="btn-outline showcase-photo-open" href={fullPhotoUrl}>{t('preview.photoFullSize')}</a>
+          </div>
+          <img
+            src={photoUrl}
+            srcset={photoSrcset}
+            sizes="(max-width: 600px) calc(100vw - 2rem), (max-width: 1120px) calc(100vw - 4rem), 1056px"
+            width="960"
+            height="720"
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </section>
+    )}
+
+    {specs.length > 0 && (
+      <section class="showcase-specs showcase-inner" id="specs" aria-labelledby="showcase-specs-title" tabindex="-1">
+        <h2 id="showcase-specs-title">{t('product.specs')}</h2>
+        <dl>
+          {specs.map(({ label, value }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+
+    <div class="showcase-next">
+      <div class="showcase-inner">
+        <p>{t('preview.title')}</p>
+        <div class="showcase-next-links">
+          <a class="btn-primary" href={productUrl}>{t('preview.productLink')}</a>
+          <a class="btn-outline" href={localePath(locale, '/catalog')}>{t('product.backToCatalog')}</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {fullPhotoUrl && (
+    <dialog class="showcase-photo-dialog" id="showcase-photo-dialog" aria-labelledby="showcase-dialog-title">
+      <div class="showcase-dialog-heading">
+        <h2 id="showcase-dialog-title">{t('preview.photo')}</h2>
+        <form method="dialog">
+          <button type="submit" autofocus>{t('preview.photoClose')}</button>
+        </form>
+      </div>
+      <img src={fullPhotoUrl} alt={product.name} loading="lazy" decoding="async" />
+    </dialog>
+  )}
+</Base>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#showcase-photo-dialog');
+
+  if (dialog && typeof dialog.showModal === 'function') {
+    document.querySelectorAll<HTMLAnchorElement>('.showcase-photo-open').forEach((trigger) => {
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.setAttribute('aria-controls', dialog.id);
+
+      trigger.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        trigger.focus({ preventScroll: true });
+        dialog.showModal();
+        event.preventDefault();
+      });
+    });
+  }
+</script>
