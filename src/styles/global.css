@@ -876,10 +876,17 @@ h3 {
 
 /* ---------- Product art: local cut-outs ---------- */
 
-/* Cut-outs sit on the same white field everywhere: card, home hero, product page */
-.product-img:has(.product-art--cutout),
-.product-detail-img:has(.product-art--cutout) {
+/* In a catalog card the cut-out sits on the card's white field */
+.product-img:has(.product-art--cutout) {
   background: var(--bg-white);
+}
+
+/* On the product page it lies straight on the page, no box around it */
+.product-detail-img:has(.product-art--cutout) {
+  min-height: 0;
+  padding: 1rem 0;
+  background: none;
+  border-color: transparent;
 }
 
 .product-img .product-art--cutout {
