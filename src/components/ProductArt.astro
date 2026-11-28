@@ -2,7 +2,10 @@
 /**
  * Product picture with three sources, in order of preference: the photo uploaded
  * to Sanity, a local cut-out for models we have shot ourselves, the parametric SVG.
- * Local cut-outs sit on a dark field (`.product-art--cutout`), as on the preview page.
+ *
+ * Cut-outs (a transparent background) are shown whole on the white card field
+ * (`.product-art--cutout`); regular photos fill the frame (`.product-art--photo`).
+ * A Sanity image counts as a cut-out when its format can carry transparency.
  */
 import type { Product } from '../lib/types';
 import { sanityImageUrl } from '../lib/sanity';
@@ -22,10 +25,24 @@ const { product, width = 800, loading = 'lazy', fetchpriority = 'auto' } = Astro
 const cutouts: Record<string, ImageMetadata> = { 'talisman-55': gunSide };
 const photoUrl = sanityImageUrl(product.image, width);
 const cutout = photoUrl ? undefined : cutouts[product.slug];
+
+// Asset refs look like image-<hash>-2048x768-webp: size and format without a request
+const asset = product.image?.asset?._ref?.match(/-(\d+)x(\d+)-(\w+)$/);
+const photoSize = asset ? { width: Number(asset[1]), height: Number(asset[2]) } : undefined;
+const photoIsCutout = asset ? ['png', 'webp'].includes(asset[3]) : false;
 ---
 
 {photoUrl ? (
-  <img class="product-art product-art--photo" src={photoUrl} alt={product.name} loading={loading} fetchpriority={fetchpriority} />
+  <img
+    class:list={['product-art', photoIsCutout ? 'product-art--cutout' : 'product-art--photo']}
+    src={photoUrl}
+    width={photoSize?.width}
+    height={photoSize?.height}
+    alt={product.name}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+  />
 ) : cutout ? (
   <img
     class="product-art product-art--cutout"
