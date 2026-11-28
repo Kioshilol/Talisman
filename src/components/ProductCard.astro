@@ -1,9 +1,8 @@
 ---
 import type { Product } from '../lib/types';
 import { getLocale, useTranslations, localePath } from '../lib/i18n';
-import { sanityImageUrl } from '../lib/sanity';
 import { isPurchasable } from '../lib/shop';
-import GunSvg from './GunSvg.astro';
+import ProductArt from './ProductArt.astro';
 
 interface Props {
   product: Product;
@@ -25,7 +24,6 @@ const chips = [
   product.mechanism,
 ].filter(Boolean) as string[];
 
-const photoUrl = sanityImageUrl(product.image, 640);
 ---
 
 <a
@@ -36,9 +34,7 @@ const photoUrl = sanityImageUrl(product.image, 640);
 >
   <div class="product-img">
     {badgeLabel && <div class:list={['product-badge', product.badge]}>{badgeLabel}</div>}
-    {photoUrl
-      ? <img src={photoUrl} alt={product.name} loading="lazy" />
-      : <GunSvg lengthMm={product.lengthMm} category={product.category} />}
+    <ProductArt product={product} width={640} />
   </div>
   <div class="product-info">
     {product.series && <div class="product-series">{t('product.series')} {product.series}</div>}

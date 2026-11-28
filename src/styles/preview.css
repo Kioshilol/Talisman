@@ -1,0 +1,792 @@
+/* Talisman 55 preview page. Full-bleed sections on top of the global design
+   system; the page darkens slightly as you scroll (the "dive"). */
+
+.preview {
+  --depth: 0;
+  --preview-pad: clamp(1.25rem, 6vw, 7rem);
+  --preview-max: 1120px;
+  /* Soft shadows only: a tight dark layer reads as an outline around the cut-outs */
+  --object-shadow: drop-shadow(0 18px 22px rgba(22, 22, 21, 0.2));
+  --object-shadow-thin: drop-shadow(0 8px 10px rgba(22, 22, 21, 0.18));
+  --object-shadow-dark: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.45));
+  /* the dive: the page warms slightly as you scroll */
+  background: color-mix(in oklab, var(--bg), var(--bg-warm) calc(var(--depth) * 100%));
+}
+
+.preview h1 span,
+.preview h2 span {
+  color: var(--accent);
+}
+
+.preview h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  max-width: 18ch;
+}
+
+.preview-lead {
+  max-width: 46ch;
+  margin-top: 1rem;
+  color: var(--text-muted);
+}
+
+.preview-wrap {
+  max-width: var(--preview-max);
+  margin: 0 auto;
+}
+
+.preview-section {
+  padding: clamp(3.5rem, 10vh, 7rem) var(--preview-pad);
+}
+
+.preview-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* ---------- Hero with the 3D model ---------- */
+
+.preview-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(100svh - 6rem);
+  padding: 0 var(--preview-pad) clamp(1.75rem, 5vh, 3rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.preview-ghost {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: -1;
+  width: min(92vw, 1400px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.05;
+  user-select: none;
+  pointer-events: none;
+}
+
+.preview-hero::after {
+  /* soft shadow under the gun */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  z-index: -1;
+  width: min(64vw, 900px);
+  height: 5vh;
+  transform: translateX(-46%);
+  background: radial-gradient(closest-side, rgba(22, 22, 21, 0.16), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Still photo of the gun in the first screen (the 3D stage is off for now).
+   It drifts a little, as if in water. */
+.preview-hero-photo {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 0;
+  width: min(84vw, 1060px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.preview-hero-photo img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 22px 26px rgba(22, 22, 21, 0.22));
+  animation: preview-drift 7s ease-in-out infinite;
+}
+
+@keyframes preview-drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(-0.4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-hero-photo img {
+    animation: none;
+  }
+}
+
+.preview-stage,
+.preview-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.preview-stage {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.preview-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.preview-stage:focus-visible {
+  outline-offset: -4px;
+}
+
+.preview-fallback {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.preview-fallback img {
+  width: auto;
+  height: min(62vh, 150vw);
+  transform: translateY(-12vh) rotate(84deg);
+  filter: var(--object-shadow);
+}
+
+.preview.has-3d .preview-fallback {
+  display: none;
+}
+
+.preview-hero-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 2rem;
+  width: 100%;
+  max-width: var(--preview-max);
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.preview-hero-copy > * {
+  pointer-events: auto;
+}
+
+.preview-hero h1 {
+  margin-top: 1.25rem;
+  font-size: clamp(3.25rem, 7vw, 6rem);
+}
+
+.preview-tagline {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.preview-hero-side {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+}
+
+.preview.has-3d .preview-hero-side {
+  display: flex;
+}
+
+.preview-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.preview-hint svg {
+  flex: none;
+  width: 2.4rem;
+  height: 1.2rem;
+}
+
+/* ---------- Depth gauge ---------- */
+
+.preview-gauge {
+  position: fixed;
+  right: clamp(0.7rem, 1.6vw, 1.5rem);
+  top: 50%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* A line with depth marks; the anchor sinks along it as the page scrolls */
+.preview-gauge-track {
+  position: relative;
+  width: 9px;
+  height: min(30vh, 230px);
+  border-bottom: 1px solid var(--text-light);
+  background:
+    linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--text-light) 0 1px, transparent 1px 25%) center / 100% 100% no-repeat;
+}
+
+.preview-gauge-anchor {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--depth) * 100%);
+  width: 24px;
+  max-width: none;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 2px var(--bg));
+  transition: top 0.12s linear;
+}
+
+.preview-gauge-anchor .fluke {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.preview-gauge output {
+  min-width: 4em;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* ---------- About and figures ---------- */
+
+.preview-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.preview-intro {
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 1.5vw, 1.3rem);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.preview-note {
+  max-width: 40ch;
+  margin-top: 1rem;
+  color: var(--text-muted);
+}
+
+.preview-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.preview-stats div {
+  min-width: 0;
+  padding: 2rem 0.75rem;
+  text-align: center;
+}
+
+.preview-stats div + div {
+  border-left: 1px solid var(--border);
+}
+
+.preview-stats dt {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.preview-stats dd {
+  margin-top: 0.7rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------- Anatomy: parts list with dots on the photo ---------- */
+
+.preview-anatomy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.preview-photo-card {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.preview-anatomy-photo {
+  position: relative;
+}
+
+.preview-anatomy-photo img {
+  width: auto;
+  height: min(74vh, 720px);
+  filter: var(--object-shadow);
+}
+
+.preview-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--bg-white);
+  box-shadow: 0 0 0 2px var(--ink);
+  opacity: 0.85;
+  transition: opacity var(--fast), transform var(--fast), box-shadow var(--fast), background-color var(--fast);
+}
+
+.preview-dot.is-on {
+  opacity: 1;
+  transform: scale(1.15);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg-white), 0 0 0 10px var(--accent-soft);
+}
+
+.preview-parts {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+
+.preview-parts li {
+  border-bottom: 1px solid var(--border);
+}
+
+.preview-parts button {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 1.15rem 0 1.15rem 1.4rem;
+  cursor: pointer;
+}
+
+.preview-parts button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.preview-parts button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.15rem;
+  bottom: 1.15rem;
+  width: 3px;
+  background: transparent;
+  transition: background-color var(--fast);
+}
+
+.preview-parts button[aria-pressed='true']::before {
+  background: var(--accent);
+}
+
+.preview-parts b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: color var(--fast);
+}
+
+.preview-parts button[aria-pressed='true'] b {
+  color: var(--accent);
+}
+
+.preview-parts span {
+  display: block;
+  max-width: 44ch;
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Spear ---------- */
+
+.preview-spear {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.preview-spear-tip {
+  width: min(100%, 380px);
+  height: auto;
+  filter: var(--object-shadow);
+}
+
+.preview-facts {
+  display: grid;
+  gap: 1rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preview-facts li {
+  position: relative;
+  max-width: 46ch;
+  padding-left: 1.5rem;
+}
+
+.preview-facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+.preview-facts b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.preview-facts span {
+  color: var(--text-muted);
+}
+
+.preview-spear-long-card {
+  display: grid;
+  place-items: center;
+  margin: clamp(2.5rem, 7vh, 4.5rem) 0 0;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 3rem);
+}
+
+.preview-spear-long {
+  width: min(100%, 1000px);
+  height: auto;
+}
+
+/* ---------- Specs ---------- */
+
+.preview-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 6vw, 5rem);
+  margin: 2rem 0 0;
+  padding: 0.5rem clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.preview-specs div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.preview-specs div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.preview-specs dt {
+  color: var(--text-muted);
+}
+
+.preview-specs dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* ---------- Order panel ---------- */
+
+.preview-order {
+  padding: 0 var(--preview-pad) clamp(1.5rem, 4vh, 3rem);
+}
+
+.preview-order-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+  max-width: var(--preview-max);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4.5rem);
+  overflow: hidden;
+  /* a spotlight from above on the right, a faint green from the grip on the table */
+  background:
+    radial-gradient(38% 60% at 74% 18%, rgba(244, 243, 238, 0.13), transparent 70%),
+    radial-gradient(40% 30% at 74% 78%, rgba(53, 194, 122, 0.12), transparent 70%),
+    linear-gradient(180deg, #1c1f1d, var(--ink) 70%);
+  color: var(--on-ink);
+  border-radius: var(--radius-lg);
+}
+
+.preview-order-text {
+  position: relative;
+  z-index: 1;
+  max-width: 30rem;
+  order: -1;
+}
+
+.preview-order .eyebrow {
+  color: var(--grip);
+}
+
+.preview-order h2 {
+  max-width: 13ch;
+  margin-top: 1.25rem;
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  color: var(--on-ink);
+}
+
+.preview-order h2 span {
+  color: var(--grip);
+}
+
+.preview-order .preview-lead {
+  color: var(--on-ink-muted);
+}
+
+.preview-order .btn-outline {
+  border-color: rgba(244, 243, 238, 0.3);
+  color: var(--on-ink);
+}
+
+.preview-order .btn-outline:hover {
+  border-color: var(--on-ink);
+  background: transparent;
+}
+
+/* The gun lies on a lit table: a pool of light under it and a fading reflection */
+.preview-order-stage {
+  position: relative;
+  margin: 0;
+  padding-top: 1rem;
+}
+
+.preview-order-stage::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 58%;
+  height: 34%;
+  background: radial-gradient(closest-side, rgba(244, 243, 238, 0.14), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.preview-order-gun,
+.preview-order-reflection {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.preview-order-gun {
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55));
+}
+
+.preview-order-reflection {
+  margin-top: 0.35rem;
+  /* only the top part of the reflection is visible; do not reserve room for the rest */
+  margin-bottom: -14%;
+  transform: scaleY(-1);
+  opacity: 0.22;
+  /* the mask is applied before the flip, so its bottom ends up next to the gun */
+  -webkit-mask-image: linear-gradient(to top, #000, transparent 55%);
+  mask-image: linear-gradient(to top, #000, transparent 55%);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .preview-gauge {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .preview-about,
+  .preview-anatomy,
+  .preview-spear {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-anatomy .preview-photo-card {
+    order: -1;
+  }
+
+  .preview-anatomy-photo img {
+    height: min(64vh, 520px);
+  }
+
+  .preview-spear-tip {
+    width: min(70%, 300px);
+  }
+
+  .preview-order-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-order-text {
+    order: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  /* without the 3D stage a full screen leaves a gap under the photo */
+  .preview-hero {
+    min-height: 32rem;
+  }
+
+  .preview-ghost {
+    top: 27%;
+  }
+
+  .preview-hero-photo {
+    top: 31%;
+    width: 94vw;
+  }
+
+  .preview-hero::after {
+    display: none;
+  }
+
+  .preview-hero h1 {
+    margin-top: 1rem;
+  }
+
+  .preview-hero-copy > div:first-child {
+    width: 100%;
+  }
+
+  .preview-hero .preview-actions {
+    flex-wrap: nowrap;
+    margin-top: 1.4rem;
+  }
+
+  .preview-hero .btn-primary,
+  .preview-hero .btn-outline {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .preview-hero-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.75rem;
+  }
+
+  .preview-hint {
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .preview-hint svg {
+    display: none;
+  }
+
+  .preview-fallback {
+    align-items: start;
+    padding-top: 12vh;
+  }
+
+  .preview-fallback img {
+    height: 44vh;
+    transform: rotate(50deg);
+  }
+
+  .preview-specs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-specs div:nth-last-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 620px) {
+  .preview-stats {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.25rem 1.5rem;
+  }
+
+  .preview-stats div {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1rem;
+    padding: 1.1rem 0;
+    text-align: left;
+  }
+
+  .preview-stats div + div {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .preview-stats dt {
+    min-width: 3.2em;
+    font-size: 2rem;
+  }
+
+  .preview-stats dd {
+    margin-top: 0;
+  }
+}

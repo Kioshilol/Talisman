@@ -1,10 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import GunSvg from '../../components/GunSvg.astro';
+import ProductArt from '../../components/ProductArt.astro';
 import Cta from '../../components/Cta.astro';
 import { getProducts } from '../../lib/data';
 import { getLocale, useTranslations, localePath } from '../../lib/i18n';
-import { sanityImageUrl } from '../../lib/sanity';
 import { isPurchasable } from '../../lib/shop';
 import type { Product } from '../../lib/types';
 
@@ -27,14 +26,13 @@ const badgeLabel =
   : product.badge === 'sale' ? t('badge.sale')
   : null;
 
-const photoUrl = sanityImageUrl(product.image, 1000);
 const purchasable = isPurchasable(product);
 const mailtoHref ='mailto:info@talisman.by?subject=' + encodeURIComponent(product.name);
 ---
 
 <Base title={`${product.name} — TALISMAN`} description={product.description}>
   <nav class="breadcrumbs">
-    <a href={localePath(locale, '/')}>TALISMAN</a>
+    <a href={localePath(locale, '/')}><img class="breadcrumbs-brand" src="/talisman-wordmark.png" width="630" height="120" alt="TALISMAN" /></a>
     <span>/</span>
     <a href={localePath(locale, '/catalog')}>{t('nav.catalog')}</a>
     <span>/</span>
@@ -44,9 +42,7 @@ const mailtoHref ='mailto:info@talisman.by?subject=' + encodeURIComponent(produc
   <div class="product-detail">
     <div class="product-detail-img">
       {badgeLabel && <div class:list={['product-badge', product.badge]}>{badgeLabel}</div>}
-      {photoUrl
-        ? <img src={photoUrl} alt={product.name} />
-        : <GunSvg lengthMm={product.lengthMm} category={product.category} />}
+      <ProductArt product={product} width={1000} loading="eager" />
     </div>
 
     <div class="product-detail-info">

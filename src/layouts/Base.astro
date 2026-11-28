@@ -8,27 +8,30 @@ interface Props {
   title?: string;
   description?: string;
   fullWidth?: boolean;
+  /** Dark pages (the preview) flip the design tokens, see global.css */
+  theme?: 'light' | 'dark';
 }
 
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const { title = t('site.title'), description = t('site.description'), fullWidth = false } = Astro.props;
+const { title = t('site.title'), description = t('site.description'), fullWidth = false, theme = 'light' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-theme={theme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/talisman-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content={theme === 'dark' ? '#0f1311' : '#161615'} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Golos+Text:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>

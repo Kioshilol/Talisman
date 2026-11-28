@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Cta from '../../components/Cta.astro';
+import Harpoon from '../../components/Harpoon.astro';
 import { getProducts } from '../../lib/data';
 import { getLocale, useTranslations } from '../../lib/i18n';
 
@@ -22,6 +23,7 @@ const filters = [
 <Base title={`${t('catalog.pageTitle')} — TALISMAN`}>
   <div class="page-hero">
     <h1>{t('catalog.title')}</h1>
+    <Harpoon variant="short" />
   </div>
 
   {products.length > 1 && (

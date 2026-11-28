@@ -1,0 +1,42 @@
+---
+/**
+ * Product picture with three sources, in order of preference: the photo uploaded
+ * to Sanity, a local cut-out for models we have shot ourselves, the parametric SVG.
+ * Local cut-outs sit on a dark field (`.product-art--cutout`), as on the preview page.
+ */
+import type { Product } from '../lib/types';
+import { sanityImageUrl } from '../lib/sanity';
+import GunSvg from './GunSvg.astro';
+import gunSide from '../assets/preview/ruzhe-side.webp';
+
+interface Props {
+  product: Pick<Product, 'slug' | 'name' | 'image' | 'lengthMm' | 'category'>;
+  /** Sanity image width in px */
+  width?: number;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'auto';
+}
+
+const { product, width = 800, loading = 'lazy', fetchpriority = 'auto' } = Astro.props;
+
+const cutouts: Record<string, ImageMetadata> = { 'talisman-55': gunSide };
+const photoUrl = sanityImageUrl(product.image, width);
+const cutout = photoUrl ? undefined : cutouts[product.slug];
+---
+
+{photoUrl ? (
+  <img class="product-art product-art--photo" src={photoUrl} alt={product.name} loading={loading} fetchpriority={fetchpriority} />
+) : cutout ? (
+  <img
+    class="product-art product-art--cutout"
+    src={cutout.src}
+    width={cutout.width}
+    height={cutout.height}
+    alt={product.name}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+  />
+) : (
+  <GunSvg lengthMm={product.lengthMm} category={product.category} />
+)}

@@ -14,9 +14,11 @@
   "dependencies": {
     "@sanity/client": "^7.23.2",
     "@sanity/image-url": "^2.1.1",
-    "astro": "^7.1.1"
+    "astro": "^7.1.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@netlify/functions": "^6.1.2"
+    "@netlify/functions": "^6.1.2",
+    "@types/three": "^0.187.0"
   }
 }

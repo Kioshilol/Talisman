@@ -17,7 +17,7 @@ mock data in `src/data/*.json` (its structure matches the Sanity schemas 1:1).
 
 ```text
 src/
-├── components/     Topbar, Footer, ProductCard, GunSvg (product art), Features, Cta
+├── components/     Topbar, Footer, ProductCard, GunSvg (product art), Features, Cta, Harpoon
 ├── layouts/        Base.astro, the shared shell + cart script (localStorage)
 ├── lib/
 │   ├── data.ts     Single content access point (Sanity or mock)
@@ -25,10 +25,21 @@ src/
 │   ├── i18n.ts     RU/EN dictionaries and locale helpers
 │   └── types.ts    Product and Post types
 ├── data/           Mock data (products, news), build fallback when CMS is off
-├── pages/          Home, catalog, product page, about, service, news, cart
-└── styles/         global.css, the project design system
+├── pages/          Home (Talisman 55 showcase), catalog, product page, about, service, news, cart, order status
+├── scripts/        Preview page scripts: depth gauge, parts picker, 3D model built from the photo
+├── assets/preview/ Product photos (cut-outs) for the preview page
+└── styles/         global.css (design system), preview.css (preview page)
+netlify/            Order and payment functions
 studio/             Sanity Studio: schemaTypes/ (product, post), locales/ (ru/en UI strings)
 ```
+
+## Design
+
+The design system is built around the brand mark: ink-black condensed type (Oswald)
+with Golos Text for body copy, a paper background, one green accent from the grip and
+the harpoon from the wordmark as the recurring motif. Everything lives in
+`src/styles/global.css`. The home page shows the Talisman 55 with an interactive
+3D model that the browser builds from the cut-out product photo (`src/scripts/preview-gun.ts`).
 
 ## Localization
 

@@ -1,0 +1,21 @@
+---
+/**
+ * Decorative harpoon rule from the wordmark: a line that ends in a collar and an
+ * arrowhead. Variants: default (full width), `short` (fixed 10rem), `tip` (arrowhead only,
+ * for inline links). Purely decorative, hidden from assistive tech.
+ */
+interface Props {
+  variant?: 'default' | 'short' | 'tip';
+  class?: string;
+}
+
+const { variant = 'default', class: className } = Astro.props;
+---
+
+<span class:list={['harpoon', { 'harpoon--short': variant === 'short', 'harpoon--tip': variant === 'tip' }, className]} aria-hidden="true">
+  <svg viewBox="0 0 24 12" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 6 3.5 3.2 7 6 3.5 8.8Z" />
+    <rect x="7" y="5.25" width="4" height="1.5" />
+    <path d="M11 1.5 24 6 11 10.5Z" />
+  </svg>
+</span>

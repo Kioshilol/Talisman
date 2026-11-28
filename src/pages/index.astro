@@ -1,79 +1,175 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProductCard from '../components/ProductCard.astro';
-import Features from '../components/Features.astro';
-import Cta from '../components/Cta.astro';
-import GunSvg from '../components/GunSvg.astro';
-import { getFeaturedProducts, getHeroProduct } from '../lib/data';
-import { getLocale, useTranslations, localePath } from '../lib/i18n';
-import { sanityImageUrl } from '../lib/sanity';
-import { isPurchasable } from '../lib/shop';
+import { getProduct } from '../lib/data';
+import { getLocale, localePath, useTranslations } from '../lib/i18n';
+import gunPhoto from '../assets/preview/ruzhe.webp';
+import gunSide from '../assets/preview/ruzhe-side.webp';
+import '../styles/preview.css';
 
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
+const product = await getProduct('talisman-55');
 
-const featured = await getFeaturedProducts(6);
-const heroProduct = await getHeroProduct();
-const heroPhoto = sanityImageUrl(heroProduct?.image, 800);
+if (!product) return Astro.redirect(localePath(locale, '/catalog'));
+
+const catalogUrl = localePath(locale, '/catalog');
+const mailtoHref = 'mailto:info@talisman.by?subject=' + encodeURIComponent(product.name);
 
 const stats = [
   { num: '30+', label: t('stats.experience') },
   { num: '100%', label: t('stats.interchange') },
   { num: '3', label: t('stats.countries') },
 ];
+
+// Dot positions are percentages on the side-view photo
+const parts = [
+  { id: 'grip', title: t('preview.part.grip.title'), text: t('preview.part.grip.text'), x: 24, y: 75 },
+  { id: 'trigger', title: t('preview.part.trigger.title'), text: t('preview.part.trigger.text'), x: 51, y: 59 },
+  { id: 'ring', title: t('preview.part.ring.title'), text: t('preview.part.ring.text'), x: 86, y: 11 },
+  { id: 'muzzle', title: t('preview.part.muzzle.title'), text: t('preview.part.muzzle.text'), x: 86, y: 3 },
+];
+
+const specs = [
+  { label: t('preview.spec.model'), value: product.name },
+  product.mechanism ? { label: t('preview.spec.type'), value: product.mechanism } : null,
+  { label: t('preview.spec.grip'), value: t('preview.spec.gripValue') },
+  product.lengthMm ? { label: t('preview.spec.length'), value: `${product.lengthMm / 10} ${t('preview.unitCm')}` } : null,
+  ...product.specs,
+  { label: t('preview.spec.tip'), value: t('preview.spec.tipValue') },
+].filter((spec): spec is { label: string; value: string } => spec !== null);
 ---
 
-<Base>
-  <div class="hero">
-    <div class="hero-text">
-      <div class="hero-eyebrow">{t('hero.eyebrow')}</div>
-      <h1>{t('hero.title.lead')} <span>{t('hero.title.accent')}</span></h1>
-      <p class="hero-tagline">{t('hero.tagline')}</p>
-      <p>{t('hero.text')}</p>
-      <p class="hero-note">{t('hero.note')}</p>
-      <div class="hero-btns">
-        <a class="btn-primary" href={localePath(locale, '/catalog')}>{t('hero.cta.catalog')}</a>
-        <a class="btn-outline" href="https://youtube.com" target="_blank" rel="noopener">{t('hero.cta.video')}</a>
+<Base title={`${t('preview.title')} — TALISMAN`} description={t('preview.category')} fullWidth>
+  <article class="preview" data-preview>
+    <div class="preview-gauge" aria-hidden="true">
+      <span>{t('preview.depth')}</span>
+      <div class="preview-gauge-track">
+        <svg class="preview-gauge-anchor" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="5" r="3" />
+          <path d="M16 8v20.5" />
+          <path d="M8.5 12.5h15" />
+          <path d="M5 18c0 7 5 10.5 11 10.5s11-3.5 11-10.5" />
+          <path class="fluke" d="M5 18 1.6 21l4.8 1.6ZM27 18l3.4 3-4.8 1.6Z" />
+        </svg>
       </div>
+      <output data-depth data-unit={t('preview.depthUnit')}>0,0 {t('preview.depthUnit')}</output>
     </div>
-    <div class="hero-visual">
-      <div class="hero-card">
-        {heroPhoto
-          ? <img src={heroPhoto} alt={heroProduct?.name} />
-          : <GunSvg lengthMm={heroProduct?.lengthMm} category="gun" />}
-        {heroProduct && (
-          <div class="hero-card-label">
-            <span class="hero-card-name">{heroProduct.name}</span>
-            {isPurchasable(heroProduct)
-              ? <span class="hero-card-price">{heroProduct.priceRub.toLocaleString('ru-RU')} &#8381;</span>
-              : <span class="product-soon">{t('product.soon')}</span>}
+
+    <section class="preview-hero" aria-labelledby="preview-title">
+      <img class="preview-ghost" src="/talisman-wordmark.png" width="630" height="120" alt="" aria-hidden="true" />
+      <div class="preview-hero-photo">
+        <img
+          src={gunSide.src}
+          width={gunSide.width}
+          height={gunSide.height}
+          alt={t('preview.photoAlt')}
+          fetchpriority="high"
+        />
+      </div>
+
+      <div class="preview-hero-copy">
+        <div>
+          <p class="eyebrow">{t('product.soon')}</p>
+          <h1 id="preview-title">{t('hero.title.lead')} <span>{t('hero.title.accent')}</span></h1>
+          <p class="preview-tagline">{t('hero.tagline')}</p>
+          <div class="preview-actions">
+            <a class="btn-primary" href="#details">{t('preview.details')}</a>
+            <a class="btn-outline" href={catalogUrl}>{t('hero.cta.catalog')}</a>
           </div>
-        )}
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="stats">
-    {stats.map((stat) => (
-      <div class="stat-card">
-        <div class="stat-num">{stat.num}</div>
-        <div class="stat-label">{stat.label}</div>
+    <section class="preview-section" aria-label={t('preview.aboutLabel')}>
+      <div class="preview-wrap preview-about">
+        <div>
+          <p class="preview-intro">{t('hero.text')}</p>
+          <p class="preview-note">{t('hero.note')}</p>
+        </div>
+        <dl class="preview-stats preview-card">
+          {stats.map((stat) => (
+            <div>
+              <dt>{stat.num}</dt>
+              <dd>{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    ))}
-  </div>
+    </section>
 
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">{t('catalog.title')}</div>
-      <a href={localePath(locale, '/catalog')} class="section-link">{t('catalog.all')} <span>&rarr;</span></a>
-    </div>
+    <section class="preview-section" id="details" aria-labelledby="preview-anatomy-title">
+      <div class="preview-wrap preview-anatomy">
+        <div>
+          <h2 id="preview-anatomy-title">{t('preview.anatomy.lead')} <span>{t('preview.anatomy.accent')}</span></h2>
+          <p class="preview-lead">{t('preview.anatomy.hint')}</p>
+          <ul class="preview-parts">
+            {parts.map((part, index) => (
+              <li>
+                <button type="button" aria-pressed={index === 0 ? 'true' : 'false'} data-part={part.id}>
+                  <b>{part.title}</b>
+                  <span>{part.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <figure class="preview-photo-card preview-card">
+          <div class="preview-anatomy-photo">
+            <img
+              src={gunPhoto.src}
+              width={gunPhoto.width}
+              height={gunPhoto.height}
+              alt={t('preview.anatomy.alt')}
+              loading="lazy"
+              decoding="async"
+            />
+            {parts.map((part, index) => (
+              <i class:list={['preview-dot', { 'is-on': index === 0 }]} data-part={part.id} style={`left:${part.x}%;top:${part.y}%`}></i>
+            ))}
+          </div>
+        </figure>
+      </div>
+    </section>
 
-    <div class="products">
-      {featured.map((product) => <ProductCard product={product} />)}
-    </div>
-  </div>
+    <section class="preview-section" id="specs" aria-labelledby="preview-specs-title">
+      <div class="preview-wrap">
+        <h2 id="preview-specs-title">{t('product.specs')}</h2>
+        <dl class="preview-specs preview-card">
+          {specs.map((spec) => (
+            <div>
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
 
-  <Features />
+    <section class="preview-order" aria-labelledby="preview-order-title">
+      <div class="preview-order-panel">
+        <div class="preview-order-stage" aria-hidden="true">
+          <img class="preview-order-gun" src={gunSide.src} width={gunSide.width} height={gunSide.height} alt="" loading="lazy" decoding="async" />
+          <img class="preview-order-reflection" src={gunSide.src} width={gunSide.width} height={gunSide.height} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="preview-order-text">
+          <p class="eyebrow">{t('product.soon')}</p>
+          <h2 id="preview-order-title">{t('preview.order.lead')} <span>{t('preview.order.accent')}</span></h2>
+          <p class="preview-lead">{t('preview.order.hint')}</p>
+          <div class="preview-actions">
+            <a class="btn-white" href={mailtoHref}>{t('cta.button')}</a>
+            <a class="btn-outline" href={catalogUrl}>{t('hero.cta.catalog')}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
 
-  <Cta />
+  <script>
+    import { initPreviewPage } from '../scripts/preview-page';
+
+    const root = document.querySelector<HTMLElement>('[data-preview]');
+    if (root) {
+      initPreviewPage(root);
+    }
+  </script>
 </Base>

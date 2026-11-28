@@ -6,12 +6,12 @@ const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const path = switchLocalePath(Astro.originPathname, 'ru');
 const links = [
-  { path: '/preview', label: t('nav.preview') },
+  { path: '/', label: t('nav.preview') },
   { path: '/catalog', label: t('nav.catalog') },
-  { path: '/about', label: t('nav.about') },
   { path: '/service', label: t('nav.service') },
   { path: '/news', label: t('nav.news') },
   { path: '/about#contacts', label: t('nav.contacts') },
+  { path: '/about', label: t('nav.about') },
 ].map((link) => {
   const href = localePath(locale, link.path);
   return { href, label: link.label, active: path === link.path || path.startsWith(`${link.path}/`) };

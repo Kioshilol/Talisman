@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Cta from '../components/Cta.astro';
+import Harpoon from '../components/Harpoon.astro';
 import { getLocale, useTranslations } from '../lib/i18n';
 
 const locale = getLocale(Astro.currentLocale);
@@ -10,6 +11,7 @@ const t = useTranslations(locale);
 <Base title={`${t('service.title')} — TALISMAN`}>
   <div class="page-hero">
     <h1>{t('service.title')}</h1>
+    <Harpoon variant="short" />
   </div>
 
   <div class="prose">
