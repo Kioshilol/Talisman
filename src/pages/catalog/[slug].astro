@@ -26,6 +26,8 @@ const badgeLabel =
   : product.badge === 'sale' ? t('badge.sale')
   : null;
 
+// The model number ("55") as a ghost numeral behind the photo
+const modelNumber = product.name.match(/\d+/)?.[0];
 const purchasable = isPurchasable(product);
 const mailtoHref ='mailto:info@talisman.by?subject=' + encodeURIComponent(product.name);
 ---
@@ -40,7 +42,7 @@ const mailtoHref ='mailto:info@talisman.by?subject=' + encodeURIComponent(produc
   </nav>
 
   <div class="product-detail">
-    <div class="product-detail-img">
+    <div class="product-detail-img" data-ghost={modelNumber}>
       {badgeLabel && <div class:list={['product-badge', product.badge]}>{badgeLabel}</div>}
       <ProductArt product={product} width={1000} loading="eager" />
     </div>

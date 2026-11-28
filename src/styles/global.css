@@ -881,12 +881,47 @@ h3 {
   background: var(--bg-white);
 }
 
-/* On the product page it lies straight on the page, no box around it */
+/* On the product page it lies straight on the page, no box around it: centred
+   against the description, on a soft floor shadow, with the model number as a
+   ghost numeral behind */
 .product-detail-img:has(.product-art--cutout) {
-  min-height: 0;
+  align-self: center;
+  min-height: clamp(16rem, 32vw, 24rem);
   padding: 1rem 0;
   background: none;
   border-color: transparent;
+  isolation: isolate;
+}
+
+.product-detail-img:has(.product-art--cutout)[data-ghost]::before {
+  content: attr(data-ghost);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(12rem, 26vw, 21rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
+}
+
+.product-detail-img:has(.product-art--cutout)::after {
+  content: ;
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 12%;
+  z-index: -1;
+  height: 12%;
+  background: radial-gradient(closest-side, rgba(22, 22, 21, 0.16), transparent);
+  filter: blur(4px);
+  pointer-events: none;
 }
 
 .product-img .product-art--cutout {
